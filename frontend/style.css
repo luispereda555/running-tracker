@@ -16,7 +16,7 @@ body {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 15px;
   line-height: 1.6;
-  max-width: 860px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -233,6 +233,8 @@ tr:nth-child(even) td {
 .badge-strides     { background: #fff9c4; color: #333; }   /* pale yellow */
 .badge-cutdown     { background: #ffccbc; color: #333; }   /* pale coral */
 .badge-race        { background: #cfd8dc; color: #333; }   /* pale grey-blue */
+.badge-bike        { background: #b3e5fc; color: #333; }   /* pale sky blue */
+.badge-elliptical  { background: #f8bbd0; color: #333; }   /* pale pink */
 
 /* --- Forms --- */
 
@@ -409,6 +411,16 @@ button[type="submit"]:hover {
   border-color: #999;
   background: #fff;
   outline: none;
+}
+
+.inline-hr {
+  width: 4rem;
+  text-align: center;
+}
+
+.inline-duration {
+  width: 5.5rem;
+  text-align: center;
 }
 
 .inline-notes {

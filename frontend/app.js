@@ -106,6 +106,15 @@ function formatDuration(seconds) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
+function formatTableDuration(seconds) {
+  if (!seconds) return "—";
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  if (h > 0) return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
 function formatPace(durationSeconds, miles) {
   if (!durationSeconds || !miles) return "—";
   const minutesPerMile = (durationSeconds / 60) / miles;
@@ -208,12 +217,12 @@ async function loadWorkouts(page) {
 
   const tbody = document.getElementById("workout-rows");
   if (workouts.length === 0 && page === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="empty">No workouts yet — log your first run!</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">No workouts yet — log your first run!</td></tr>`;
     document.getElementById("workout-pagination").style.display = "none";
     return;
   }
 
-  const typeOptions = ["easy", "long run", "marathon pace", "tempo", "interval", "repetition", "strides", "cutdown", "race"];
+  const typeOptions = ["easy", "long run", "marathon pace", "tempo", "interval", "repetition", "strides", "cutdown", "race", "bike", "elliptical"];
 
   tbody.innerHTML = workouts.map(w => {
     const escapedNotes = (w.notes || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
@@ -230,18 +239,24 @@ async function loadWorkouts(page) {
         `).join("")}
       </div>
     </div>`;
-    const shoeSelect = `<select class="inline-select" onchange="updateWorkout(${w.id}, 'shoe_id', this.value)">
-      <option value=""${!w.shoe_id ? " selected" : ""}>—</option>
-      ${allShoes.map(s => `<option value="${s.id}"${w.shoe_id === s.id ? " selected" : ""}>${s.name}${s.is_active ? "" : " (retired)"}</option>`).join("")}
-    </select>`;
+    const crossTraining = w.workout_type === "bike" || w.workout_type === "elliptical";
+    const shoeSelect = crossTraining
+      ? `<span style="color: var(--text-muted)">—</span>`
+      : `<select class="inline-select" onchange="updateWorkout(${w.id}, 'shoe_id', this.value)">
+          <option value=""${!w.shoe_id ? " selected" : ""}>—</option>
+          ${allShoes.map(s => `<option value="${s.id}"${w.shoe_id === s.id ? " selected" : ""}>${s.name}${s.is_active ? "" : " (retired)"}</option>`).join("")}
+        </select>`;
     const notesInput = `<textarea class="inline-input inline-notes"
       onblur="updateWorkout(${w.id}, 'notes', this.value)"
       onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.blur()}"
       >${escapedNotes}</textarea>`;
+    const hrInput = w.avg_heart_rate ? `${w.avg_heart_rate} bpm` : "—";
     return `<tr>
       <td>${formatDate(w.date)}</td>
       <td><strong>${w.miles.toFixed(1)}</strong></td>
       <td style="color: var(--text-muted)">${formatPace(w.duration_seconds, w.miles)}</td>
+      <td style="color: var(--text-muted)">${formatTableDuration(w.duration_seconds)}</td>
+      <td style="color: var(--text-muted)">${hrInput}</td>
       <td>${typePill}</td>
       <td>${shoeSelect}</td>
       <td style="color: var(--text-muted); font-size: 0.85rem">${w.location || "—"}</td>
@@ -270,6 +285,8 @@ async function updateWorkout(id, field, value) {
   const body = {};
   if (field === "shoe_id") {
     body.shoe_id = value === "" ? -1 : parseInt(value);
+  } else if (field === "avg_heart_rate") {
+    body.avg_heart_rate = value === "" ? 0 : parseInt(value);
   } else {
     body[field] = value;
   }
@@ -435,6 +452,7 @@ document.getElementById("workout-form").addEventListener("submit", async (e) => 
     shoe_id: f.get("shoe_id") ? parseInt(f.get("shoe_id")) : null,
     duration_seconds: parseDurationInput(f.get("duration")),
     location: f.get("location") || null,
+    avg_heart_rate: f.get("avg_heart_rate") ? parseInt(f.get("avg_heart_rate")) : null,
   };
 
   const result = await api("/workouts", {
@@ -502,7 +520,7 @@ async function loadStravaStatus() {
   if (status.connected) {
     section.innerHTML = `
       <p>Connected as <strong>${status.athlete_name}</strong></p>
-      <button onclick="previewImport()">Import Recent Runs</button>
+      <button onclick="previewImport()">Import Recent Activities</button>
     `;
   } else {
     section.innerHTML = `
@@ -523,8 +541,8 @@ async function previewImport() {
   if (!Array.isArray(activities) || activities.length === 0) {
     section.innerHTML = `
       <p>Connected as <strong>${(await api("/strava/status")).athlete_name}</strong></p>
-      <button onclick="previewImport()">Import Recent Runs</button>
-      <p style="color: var(--text-muted); font-size:0.9rem; margin-top:0.5rem">No new runs to import since Jan 1, 2026.</p>
+      <button onclick="previewImport()">Import Recent Activities</button>
+      <p style="color: var(--text-muted); font-size:0.9rem; margin-top:0.5rem">No new activities to import since Jan 1, 2026.</p>
     `;
     return;
   }

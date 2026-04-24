@@ -36,9 +36,9 @@ running-tracker/
 ## Database schema
 **shoes:** id, name, brand, model, color, total_miles, is_active, added_date
 
-**workouts:** id, date, miles, workout_type, notes, shoe_id (nullable FK → shoes), strava_activity_id, strava_name, duration_seconds (nullable), location (nullable — auto-populated from Geoapify on Strava import, or entered manually)
+**workouts:** id, date, miles, workout_type, notes, shoe_id (nullable FK → shoes), strava_activity_id, strava_name, duration_seconds (nullable), location (nullable — auto-populated from Geoapify on Strava import, or entered manually), avg_heart_rate (nullable INTEGER — populated from Strava `average_heartrate` on import, or via backfill script)
 
-**workout_type values:** easy, long run, marathon pace, tempo, interval, repetition, strides, cutdown, race
+**workout_type values:** easy, long run, marathon pace, tempo, interval, repetition, strides, cutdown, race, bike, elliptical
 
 **strava_tokens:** id, athlete_id, athlete_name, access_token, refresh_token, expires_at
 
@@ -52,7 +52,7 @@ running-tracker/
 | DELETE | `/shoes/{id}` | Delete shoe (blocked if workouts exist) |
 | GET | `/workouts` | Paginated workouts + shoe name joined. Params: `limit` (default 30), `offset` (default 0) |
 | POST | `/workouts` | Log workout (shoe_id, duration_seconds optional) |
-| PATCH | `/workouts/{id}` | Update workout fields (workout_type, notes, shoe_id). shoe_id=-1 clears the shoe. Adjusts shoe total_miles automatically |
+| PATCH | `/workouts/{id}` | Update workout fields (workout_type, notes, shoe_id, avg_heart_rate, duration_seconds). shoe_id=-1 clears the shoe; avg_heart_rate=0 or duration_seconds=0 clears those fields. Adjusts shoe total_miles automatically |
 | DELETE | `/workouts/{id}` | Delete workout |
 | GET | `/stats/weekly` | This week / last week / this month / this year — miles, runs, duration |
 | GET | `/stats/weekly-history` | Miles per week from Jan 1, 2026 (for chart) |

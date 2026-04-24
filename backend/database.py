@@ -103,10 +103,12 @@ def init_db():
         )
     """)
 
-    # Migration: add location column to existing databases
+    # Migrations: add columns to existing databases
     columns = [row[1] for row in cursor.execute("PRAGMA table_info(workouts)").fetchall()]
     if "location" not in columns:
         cursor.execute("ALTER TABLE workouts ADD COLUMN location TEXT")
+    if "avg_heart_rate" not in columns:
+        cursor.execute("ALTER TABLE workouts ADD COLUMN avg_heart_rate INTEGER")
 
     conn.commit()
     conn.close()

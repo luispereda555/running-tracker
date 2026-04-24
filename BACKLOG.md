@@ -52,3 +52,4 @@ Items that came up in conversation but weren't built yet. Pick these up in futur
 - ~~**This Month / This Year stat cards**~~ — Added alongside This Week / Last Week.
 - ~~**Weekly mileage chart**~~ — SVG bar chart on dashboard showing miles per week since Jan 1. Hover tooltip shows date + mileage.
 - ~~**Shoe mileage progress bar**~~ — Green → yellow → red gradient bar at the bottom of each shoe card, scaled to 400-mile retirement threshold.
+- ~~**Location backfill**~~ — Extended `backfill_strava.py` to also populate `location` for existing Strava-imported workouts. Calls Geoapify reverse geocoding from `start_latlng`; skips rows already populated; rate-limited to 5 req/sec.

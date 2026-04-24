@@ -39,9 +39,19 @@ STRAVA_CLIENT_SECRET = os.getenv("STRAVA_CLIENT_SECRET")
 STRAVA_REDIRECT_URI = "http://localhost:8000/auth/strava/callback"
 GEOAPIFY_API_KEY = os.getenv("GEOAPIFY_API_KEY")
 
-# Maps Strava's numeric workout_type field to our text labels.
+# Maps Strava's numeric workout_type field to our text labels (runs only).
 # Strava: 0 = default run, 1 = race, 2 = long run, 3 = workout
 STRAVA_WORKOUT_TYPE_MAP = {0: "easy", 1: "race", 2: "long run", 3: "tempo"}
+
+# Maps Strava sport_type strings to our workout_type labels.
+# None = use STRAVA_WORKOUT_TYPE_MAP (runs have a numeric subtype we care about).
+STRAVA_SPORT_TYPE_MAP = {
+    "Run":         None,
+    "Ride":        "bike",
+    "VirtualRide": "bike",
+    "EBikeRide":   "bike",
+    "Elliptical":  "elliptical",
+}
 
 # --- App setup ---
 
@@ -124,7 +134,9 @@ class ShoeUpdate(BaseModel):
 class WorkoutUpdate(BaseModel):
     workout_type: Optional[str] = None
     notes: Optional[str] = None
-    shoe_id: Optional[int] = None  # use -1 to explicitly clear the shoe
+    shoe_id: Optional[int] = None       # use -1 to explicitly clear the shoe
+    avg_heart_rate: Optional[int] = None  # use 0 to explicitly clear
+    duration_seconds: Optional[int] = None  # use 0 to explicitly clear
 
 class WorkoutCreate(BaseModel):
     date: date
@@ -134,6 +146,7 @@ class WorkoutCreate(BaseModel):
     shoe_id: Optional[int] = None  # nullable: Strava imports arrive without a shoe
     duration_seconds: Optional[int] = Field(None, ge=1)
     location: Optional[str] = None
+    avg_heart_rate: Optional[int] = Field(None, ge=1)
 
 
 # ---------------------------------------------------------------------------
@@ -270,9 +283,9 @@ def create_workout(workout: WorkoutCreate):
             raise HTTPException(status_code=404, detail="Shoe not found")
 
     cursor = conn.execute(
-        """INSERT INTO workouts (date, miles, workout_type, notes, shoe_id, duration_seconds, location)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (workout.date, workout.miles, workout.workout_type, workout.notes, workout.shoe_id, workout.duration_seconds, workout.location),
+        """INSERT INTO workouts (date, miles, workout_type, notes, shoe_id, duration_seconds, location, avg_heart_rate)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (workout.date, workout.miles, workout.workout_type, workout.notes, workout.shoe_id, workout.duration_seconds, workout.location, workout.avg_heart_rate),
     )
 
     if workout.shoe_id is not None:
@@ -350,6 +363,10 @@ def update_workout(workout_id: int, update: WorkoutUpdate):
         fields["notes"] = update.notes if update.notes != "" else None
     if update.shoe_id is not None:
         fields["shoe_id"] = new_shoe_id
+    if update.avg_heart_rate is not None:
+        fields["avg_heart_rate"] = update.avg_heart_rate if update.avg_heart_rate > 0 else None
+    if update.duration_seconds is not None:
+        fields["duration_seconds"] = update.duration_seconds if update.duration_seconds > 0 else None
 
     if fields:
         set_clause = ", ".join(f"{k} = ?" for k in fields)
@@ -587,17 +604,22 @@ def get_strava_activities():
 
     runs = []
     for a in activities:
-        if a.get("sport_type") != "Run" and a.get("type") != "Run":
+        sport_type = a.get("sport_type") or a.get("type")
+        if sport_type not in STRAVA_SPORT_TYPE_MAP:
             continue
         strava_id = str(a["id"])
         if strava_id in already_imported:
             continue
+        if STRAVA_SPORT_TYPE_MAP[sport_type] is None:
+            workout_type = STRAVA_WORKOUT_TYPE_MAP.get(a.get("workout_type", 0), "easy")
+        else:
+            workout_type = STRAVA_SPORT_TYPE_MAP[sport_type]
         runs.append({
             "strava_id": strava_id,
             "name": a["name"],
             "date": a["start_date_local"][:10],
             "miles": round(a["distance"] / 1609.344, 2),
-            "workout_type": STRAVA_WORKOUT_TYPE_MAP.get(a.get("workout_type", 0), "easy"),
+            "workout_type": workout_type,
         })
 
     return runs
@@ -637,31 +659,40 @@ def import_strava_activities():
 
     imported = 0
     for a in activities:
-        if a.get("sport_type") != "Run" and a.get("type") != "Run":
+        sport_type = a.get("sport_type") or a.get("type")
+        if sport_type not in STRAVA_SPORT_TYPE_MAP:
             continue
         strava_id = str(a["id"])
         if strava_id in already_imported:
             continue
 
+        if STRAVA_SPORT_TYPE_MAP[sport_type] is None:
+            workout_type = STRAVA_WORKOUT_TYPE_MAP.get(a.get("workout_type", 0), "easy")
+        else:
+            workout_type = STRAVA_SPORT_TYPE_MAP[sport_type]
+
         latlng = a.get("start_latlng") or []
         location = reverse_geocode(latlng[0], latlng[1]) if len(latlng) == 2 else None
 
+        avg_hr = a.get("average_heartrate")
+        avg_hr = int(round(avg_hr)) if avg_hr else None
         conn.execute("""
             INSERT OR IGNORE INTO workouts
-                (date, miles, workout_type, notes, shoe_id, strava_activity_id, strava_name, duration_seconds, location)
-            VALUES (?, ?, ?, NULL, NULL, ?, ?, ?, ?)
+                (date, miles, workout_type, notes, shoe_id, strava_activity_id, strava_name, duration_seconds, location, avg_heart_rate)
+            VALUES (?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?)
         """, (
             a["start_date_local"][:10],
             round(a["distance"] / 1609.344, 2),
-            STRAVA_WORKOUT_TYPE_MAP.get(a.get("workout_type", 0), "easy"),
+            workout_type,
             strava_id,
             a["name"],
             a.get("moving_time"),
             location,
+            avg_hr,
         ))
         imported += 1
 
-    # Backfill duration_seconds for any existing rows that are missing it
+    # Backfill duration_seconds and avg_heart_rate for any existing rows missing them
     backfilled = 0
     for a in activities:
         strava_id = str(a["id"])
@@ -672,6 +703,12 @@ def import_strava_activities():
                 WHERE strava_activity_id = ? AND duration_seconds IS NULL
             """, (moving_time, strava_id))
             backfilled += cursor.rowcount
+        avg_hr = a.get("average_heartrate")
+        if avg_hr:
+            conn.execute("""
+                UPDATE workouts SET avg_heart_rate = ?
+                WHERE strava_activity_id = ? AND avg_heart_rate IS NULL
+            """, (int(round(avg_hr)), strava_id))
 
     conn.commit()
     conn.close()

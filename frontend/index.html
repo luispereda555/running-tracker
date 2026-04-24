@@ -99,6 +99,8 @@
             <th>Date</th>
             <th>Miles</th>
             <th>Pace</th>
+            <th>Duration</th>
+            <th>Avg HR</th>
             <th>Type</th>
             <th>Shoe</th>
             <th>Location</th>
@@ -107,7 +109,7 @@
           </tr>
         </thead>
         <tbody id="workout-rows">
-          <tr><td colspan="8" class="empty">Loading…</td></tr>
+          <tr><td colspan="10" class="empty">Loading…</td></tr>
         </tbody>
       </table>
       <div id="workout-pagination" style="margin-top: 0.75rem; display: flex; align-items: center; gap: 1rem">
@@ -142,6 +144,8 @@
             <option value="strides">Strides</option>
             <option value="cutdown">Cutdown</option>
             <option value="race">Race</option>
+            <option value="bike">Bike</option>
+            <option value="elliptical">Elliptical</option>
           </select>
         </label>
         <label>
@@ -153,6 +157,10 @@
         <label>
           Duration (optional)
           <input type="text" name="duration" id="workout-duration" placeholder="45:30" pattern="^\d+:\d{2}$" title="Format: MM:SS or H:MM:SS" />
+        </label>
+        <label>
+          Avg Heart Rate (optional)
+          <input type="number" name="avg_heart_rate" min="1" max="300" placeholder="148" />
         </label>
         <label>
           Location (optional)

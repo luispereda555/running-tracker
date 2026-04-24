@@ -23,8 +23,9 @@ Tracks running shoe mileage, daily workouts, and weekly mileage totals. Imports 
 ```
 running-tracker/
 ├── backend/
-│   ├── main.py         # FastAPI app: all routes (URLs the frontend calls)
-│   └── database.py     # SQLite connection, schema definition, DB init
+│   ├── main.py              # FastAPI app: all routes (URLs the frontend calls)
+│   ├── database.py          # SQLite connection, schema definition, DB init
+│   └── backfill_strava.py   # One-off script: populates duration_seconds, avg_heart_rate, and location for existing Strava rows
 ├── frontend/
 │   ├── index.html      # Page structure and tab layout
 │   ├── style.css       # Old-internet aesthetic (white bg, Georgia serif, forest green #2d5a27)
@@ -65,13 +66,14 @@ One row per run/workout session.
 | id                  | INTEGER | Auto-incrementing primary key |
 | date                | DATE    | Date of the workout |
 | miles               | REAL    | Distance covered |
-| workout_type        | TEXT    | "easy", "long run", "marathon pace", "tempo", "interval", "repetition", "strides", "cutdown", "race" |
+| workout_type        | TEXT    | "easy", "long run", "marathon pace", "tempo", "interval", "repetition", "strides", "cutdown", "race", "bike", "elliptical" |
 | notes               | TEXT    | Optional free-text |
 | shoe_id             | INTEGER | Nullable FK → shoes.id. NULL for Strava imports until user tags manually |
 | strava_activity_id  | TEXT    | Unique — prevents importing the same activity twice |
 | strava_name         | TEXT    | Activity name from Strava (e.g. "Morning Run") |
 | duration_seconds    | INTEGER | Nullable. Populated from Strava's `moving_time` on import, or entered manually on the Log Workout form |
 | location            | TEXT    | Nullable. Auto-populated via Geoapify reverse geocoding on Strava import (using `start_latlng`); or entered manually. Format: "Neighborhood, City" |
+| avg_heart_rate      | INTEGER | Nullable. Populated from Strava's `average_heartrate` on import, or via `backfill_strava.py`. Displayed in the workout table but not inline-editable. |
 
 ### `strava_tokens`
 Stores the OAuth credentials for the connected Strava account. Only ever one row.
@@ -100,7 +102,7 @@ All routes are documented interactively at `http://localhost:8000/docs`.
 | DELETE | `/shoes/{id}` | Delete shoe — blocked if workouts exist against it |
 | GET    | `/workouts` | Paginated workouts (LEFT JOIN — null shoe rows still appear). Params: `limit` (default 30), `offset` (default 0) |
 | POST   | `/workouts` | Log a new workout (shoe and duration optional) |
-| PATCH  | `/workouts/{id}` | Update workout_type, notes, or shoe_id. shoe_id=-1 clears the shoe. Adjusts shoe total_miles automatically |
+| PATCH  | `/workouts/{id}` | Update workout_type, notes, shoe_id, avg_heart_rate, or duration_seconds. shoe_id=-1 clears the shoe; avg_heart_rate=0 or duration_seconds=0 clears those fields. Adjusts shoe total_miles automatically |
 | DELETE | `/workouts/{id}` | Delete a workout (subtracts miles from shoe only if shoe assigned) |
 | GET    | `/stats/weekly` | This week, last week, this month, this year — miles, runs, duration |
 | GET    | `/stats/weekly-history` | Miles per week from Jan 1, 2026 to current week (used by dashboard chart) |
@@ -146,6 +148,8 @@ All routes are documented interactively at `http://localhost:8000/docs`.
 **Why Jan 1, 2026:** Luis wants a full year of data. The timestamp is computed as `datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp()` — readable and not a magic number.
 
 **Idempotency:** The unique index on `strava_activity_id` guarantees running import twice doesn't create duplicates. The backfill UPDATE only touches rows where `duration_seconds IS NULL`.
+
+**Backfill script:** `backend/backfill_strava.py` is a standalone one-off script that populates `duration_seconds`, `avg_heart_rate`, and `location` for existing Strava rows using `COALESCE` — safe to run multiple times without overwriting already-populated values. Location geocoding uses the same Geoapify reverse geocoding logic as the import flow, with a 0.2s sleep between calls to stay within the 5 req/sec rate limit. Kept separate from `main.py` to avoid cluttering the API with one-time utility logic.
 
 ### 5. Schema migrations via `PRAGMA table_info()` + `ALTER TABLE`
 **Decision:** New columns added after initial schema creation use a migration pattern: check if the column exists via `PRAGMA table_info(workouts)`, and only run `ALTER TABLE ... ADD COLUMN` if it's missing.
