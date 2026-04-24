@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Background -->
+  <rect width="64" height="64" fill="#2d5a27"/>
+
+  <!-- Running figure silhouette - old woodcut style -->
+  <!-- Head -->
+  <circle cx="38" cy="10" r="5" fill="#f5f0e8"/>
+
+  <!-- Body leaning forward -->
+  <line x1="38" y1="15" x2="30" y2="30" stroke="#f5f0e8" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Back arm (behind, swinging back) -->
+  <line x1="36" y1="19" x2="44" y2="27" stroke="#f5f0e8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Front arm (forward, driving) -->
+  <line x1="34" y1="20" x2="24" y2="16" stroke="#f5f0e8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Front leg (driving forward) -->
+  <line x1="30" y1="30" x2="22" y2="42" stroke="#f5f0e8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="22" y1="42" x2="16" y2="50" stroke="#f5f0e8" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Back leg (pushing off) -->
+  <line x1="30" y1="30" x2="36" y2="42" stroke="#f5f0e8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="36" y1="42" x2="42" y2="36" stroke="#f5f0e8" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Ground line -->
+  <line x1="8" y1="54" x2="56" y2="54" stroke="#f5f0e8" stroke-width="1.5" stroke-dasharray="3,3"/>
+</svg>

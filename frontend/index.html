@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Running Tracker</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" type="image/png" href="/static/favicon.png" />
+</head>
+<body>
+
+  <div class="side-panel left-panel">
+    <img src="/static/images/vzla.webp" alt="Venezuela" />
+    <img src="/static/images/reds.svg" alt="Cincinnati Reds" />
+    <img src="/static/images/aves.png" alt="Aves" />
+  </div>
+
+  <div class="side-panel right-panel">
+    <img src="/static/images/duke.png" alt="Duke" />
+    <img src="/static/images/sf.jpg" alt="SF" />
+    <img src="/static/images/nyc.png" alt="NYC" />
+  </div>
+
+  <header>
+    <h1>Luis Running Command Center</h1>
+    <nav>
+      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="log-workout">Log Workout</button>
+      <button class="tab-btn" data-tab="shoes">Shoes</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ===================== DASHBOARD TAB ===================== -->
+    <section id="tab-dashboard" class="tab-content active">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">This Week</div>
+          <div class="stat-value" id="this-week-miles">—</div>
+          <div class="stat-sub" id="this-week-runs"></div>
+          <div class="stat-sub" id="this-week-duration"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Last Week</div>
+          <div class="stat-value" id="last-week-miles">—</div>
+          <div class="stat-sub" id="last-week-runs"></div>
+          <div class="stat-sub" id="last-week-duration"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">This Month</div>
+          <div class="stat-value" id="this-month-miles">—</div>
+          <div class="stat-sub" id="this-month-runs"></div>
+          <div class="stat-sub" id="this-month-duration"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">This Year</div>
+          <div class="stat-value" id="this-year-miles">—</div>
+          <div class="stat-sub" id="this-year-runs"></div>
+          <div class="stat-sub" id="this-year-duration"></div>
+        </div>
+      </div>
+
+      <h2>Weekly Mileage</h2>
+      <div id="weekly-chart"></div>
+
+      <h2>Shoes</h2>
+      <div id="dashboard-shoes" class="shoe-grid"></div>
+
+      <h2>Strava</h2>
+      <div id="strava-section">
+        <p class="empty">Checking Strava connection…</p>
+      </div>
+
+      <div id="strava-preview" style="display:none">
+        <h3 style="margin-top:1.5rem">Ready to import</h3>
+        <table id="strava-preview-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Miles</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="strava-preview-rows"></tbody>
+        </table>
+        <div style="margin-top:1rem">
+          <button onclick="confirmImport()">Import All</button>
+          <button onclick="cancelPreview()" style="margin-left:0.5rem">Cancel</button>
+          <span id="strava-import-msg" class="form-msg" style="margin-left:1rem"></span>
+        </div>
+      </div>
+
+      <h2>Recent Workouts</h2>
+      <table id="workout-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Miles</th>
+            <th>Pace</th>
+            <th>Type</th>
+            <th>Shoe</th>
+            <th>Location</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="workout-rows">
+          <tr><td colspan="8" class="empty">Loading…</td></tr>
+        </tbody>
+      </table>
+      <div id="workout-pagination" style="margin-top: 0.75rem; display: flex; align-items: center; gap: 1rem">
+        <button id="btn-prev-page" onclick="changePage(-1)" disabled>← Prev</button>
+        <span id="page-indicator" style="font-size: 0.9rem; color: var(--text-muted)"></span>
+        <button id="btn-next-page" onclick="changePage(1)">Next →</button>
+      </div>
+    </section>
+
+    <!-- ===================== LOG WORKOUT TAB ===================== -->
+    <section id="tab-log-workout" class="tab-content">
+      <h2>Log a Workout</h2>
+      <form id="workout-form">
+        <label>
+          Date
+          <input type="date" name="date" id="workout-date" required />
+        </label>
+        <label>
+          Miles
+          <input type="number" name="miles" step="0.01" min="0.01" placeholder="6.2" required />
+        </label>
+        <label>
+          Workout Type
+          <select name="workout_type" required>
+            <option value="">Select type…</option>
+            <option value="easy">Easy</option>
+            <option value="long run">Long Run</option>
+            <option value="marathon pace">Marathon Pace</option>
+            <option value="tempo">Tempo</option>
+            <option value="interval">Interval</option>
+            <option value="repetition">Repetition</option>
+            <option value="strides">Strides</option>
+            <option value="cutdown">Cutdown</option>
+            <option value="race">Race</option>
+          </select>
+        </label>
+        <label>
+          Shoe (optional)
+          <select name="shoe_id" id="workout-shoe-select">
+            <option value="">No shoe</option>
+          </select>
+        </label>
+        <label>
+          Duration (optional)
+          <input type="text" name="duration" id="workout-duration" placeholder="45:30" pattern="^\d+:\d{2}$" title="Format: MM:SS or H:MM:SS" />
+        </label>
+        <label>
+          Location (optional)
+          <input type="text" name="location" placeholder="Central Park, New York" />
+        </label>
+        <label>
+          Notes (optional)
+          <textarea name="notes" placeholder="Easy recovery run, HR zone 2…"></textarea>
+        </label>
+        <button type="submit">Save Workout</button>
+        <div id="workout-form-msg" class="form-msg"></div>
+      </form>
+    </section>
+
+    <!-- ===================== SHOES TAB ===================== -->
+    <section id="tab-shoes" class="tab-content">
+      <h2>My Shoes</h2>
+      <div id="shoe-list" class="shoe-grid">
+        <p class="empty">Loading…</p>
+      </div>
+
+      <h2>Add a Shoe</h2>
+      <form id="shoe-form">
+        <label>
+          Nickname
+          <input type="text" name="name" placeholder="Race day Alphaflys" required />
+        </label>
+        <label>
+          Brand
+          <input type="text" name="brand" placeholder="Nike" required />
+        </label>
+        <label>
+          Model
+          <input type="text" name="model" placeholder="Alphafly 3" required />
+        </label>
+        <label>
+          Color (optional)
+          <input type="text" name="color" placeholder="Black / Neon Green" />
+        </label>
+        <label>
+          Starting Mileage (optional)
+          <input type="number" name="initial_miles" step="0.1" min="0" placeholder="0" />
+        </label>
+        <button type="submit">Add Shoe</button>
+        <div id="shoe-form-msg" class="form-msg"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <div id="chart-tooltip"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

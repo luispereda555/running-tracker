@@ -1,0 +1,528 @@
+/* ============================================================
+   style.css — "Old internet" aesthetic
+   Inspired by early-2000s personal web pages: serif fonts,
+   white backgrounds, flat borders, classic blue links.
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #ffffff;
+  color: #000000;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* --- Header --- */
+
+header {
+  border-bottom: 2px solid #2d5a27;
+  padding: 1rem 0 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+header h1 {
+  font-size: 1.8rem;
+  font-weight: bold;
+  font-family: Georgia, serif;
+  letter-spacing: 0;
+  margin-bottom: 0.5rem;
+  color: #2d5a27;
+}
+
+nav {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid #999;
+  padding-top: 0.4rem;
+}
+
+.tab-btn {
+  background: #f0f0f0;
+  border: 1px solid #999;
+  border-bottom: none;
+  color: #000080;
+  padding: 0.3rem 1rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: Arial, Helvetica, sans-serif;
+  margin-right: 3px;
+  text-decoration: none;
+}
+
+.tab-btn:hover {
+  background: #e0e0e0;
+  text-decoration: underline;
+}
+
+.tab-btn.active {
+  background: #ffffff;
+  color: #000000;
+  font-weight: bold;
+  border-color: #999;
+}
+
+/* --- Main layout --- */
+
+main {
+  padding: 0.5rem 0;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: bold;
+  font-family: Georgia, serif;
+  border-bottom: 1px solid #2d5a27;
+  padding-bottom: 0.2rem;
+  margin: 1.25rem 0 0.75rem;
+  color: #2d5a27;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+h2:first-child {
+  margin-top: 0;
+}
+
+/* --- Stat cards --- */
+
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.stat-card {
+  border: 1px solid #999;
+  padding: 0.75rem 1rem;
+  background: #f9f9f9;
+  min-width: 140px;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #333;
+  margin-bottom: 0.2rem;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: bold;
+  font-family: Georgia, serif;
+  color: #2d5a27;
+  line-height: 1;
+}
+
+.stat-sub {
+  font-size: 0.8rem;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #666;
+  margin-top: 0.2rem;
+}
+
+/* --- Table --- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+}
+
+th {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  background: #2d5a27;
+  color: #ffffff;
+  border: 1px solid #2d5a27;
+  font-weight: bold;
+  font-size: 0.8rem;
+}
+
+td {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+}
+
+tr:nth-child(even) td {
+  background: #f5f5f5;
+}
+
+.empty {
+  color: #666;
+  text-align: center;
+  padding: 1rem;
+  font-style: italic;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Workout type badges */
+.badge {
+  font-size: 0.75rem;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  display: inline-block;
+  color: #333;
+  background: #e0e0e0;
+}
+
+/* Custom type pill dropdown */
+.type-pill-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.type-pill-wrapper .badge {
+  cursor: pointer;
+}
+
+.type-pill-wrapper .badge:hover {
+  opacity: 0.85;
+}
+
+.type-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: #fff;
+  border: 1px solid #999;
+  z-index: 100;
+  min-width: 120px;
+  box-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.type-dropdown.open {
+  display: block;
+}
+
+.type-option {
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+}
+
+.type-option:hover {
+  background: #f0f0f0;
+}
+
+.badge-easy        { background: #c8e6c9; color: #333; }   /* pale green */
+.badge-long-run    { background: #b2dfdb; color: #333; }   /* pale teal */
+.badge-marathon-pace { background: #bbdefb; color: #333; }   /* pale blue */
+.badge-tempo       { background: #ffe0b2; color: #333; }   /* pale orange */
+.badge-interval    { background: #ffcdd2; color: #333; }   /* pale red */
+.badge-repetition  { background: #e1bee7; color: #333; }   /* pale purple */
+.badge-strides     { background: #fff9c4; color: #333; }   /* pale yellow */
+.badge-cutdown     { background: #ffccbc; color: #333; }   /* pale coral */
+.badge-race        { background: #cfd8dc; color: #333; }   /* pale grey-blue */
+
+/* --- Forms --- */
+
+form {
+  border: 1px solid #999;
+  padding: 1rem;
+  background: #f9f9f9;
+  max-width: 420px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  color: #000;
+  margin-bottom: 0.6rem;
+}
+
+input, select, textarea {
+  background: #ffffff;
+  border: 1px solid #999;
+  color: #000;
+  font-size: 0.9rem;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 0.3rem 0.5rem;
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 1px solid #000080;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+button[type="submit"] {
+  background: #e0e0e0;
+  border: 1px solid #999;
+  color: #000;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 0.35rem 1rem;
+  margin-top: 0.25rem;
+}
+
+button[type="submit"]:hover {
+  background: #d0d0d0;
+}
+
+.form-msg {
+  font-size: 0.85rem;
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 1.2em;
+  margin-top: 0.4rem;
+}
+
+.form-msg.success { color: #006600; }
+.form-msg.error   { color: #cc0000; }
+
+/* --- Shoe grid --- */
+
+.shoe-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.shoe-card {
+  border: 1px solid #999;
+  padding: 0.75rem;
+  background: #f9f9f9;
+  min-width: 180px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+}
+
+.shoe-card.retired {
+  color: #888;
+  background: #f0f0f0;
+}
+
+.shoe-name {
+  font-weight: bold;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  margin-bottom: 0.15rem;
+}
+
+.shoe-meta {
+  font-size: 0.8rem;
+  color: #555;
+  margin-bottom: 0.5rem;
+}
+
+.shoe-miles {
+  font-size: 1.4rem;
+  font-weight: bold;
+  font-family: Georgia, serif;
+  color: #2d5a27;
+  line-height: 1;
+}
+
+.shoe-miles-label {
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 0.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.shoe-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.btn-retire {
+  background: #e0e0e0;
+  border: 1px solid #999;
+  color: #000080;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 0.2rem 0.6rem;
+  text-decoration: none;
+}
+
+.btn-retire:hover {
+  background: #d0d0d0;
+  text-decoration: underline;
+}
+
+.btn-delete {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 0.1rem 0.3rem;
+}
+
+.btn-delete:hover {
+  color: #cc0000;
+  text-decoration: underline;
+}
+
+.inline-select,
+.inline-input {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0.1rem 0.2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.inline-select {
+  cursor: pointer;
+}
+
+.inline-select:hover,
+.inline-input:hover,
+.inline-select:focus,
+.inline-input:focus {
+  border-color: #999;
+  background: #fff;
+  outline: none;
+}
+
+.inline-notes {
+  resize: none;
+  overflow: hidden;
+  min-height: unset;
+  height: 1.6em;
+  line-height: 1.4em;
+  padding: 0.1rem 0.2rem;
+  margin: 0;
+  white-space: nowrap;
+  transition: height 0.15s ease;
+}
+
+.inline-notes:focus {
+  height: 5rem;
+  white-space: normal;
+  overflow-y: auto;
+}
+
+/* Mileage progress bar */
+
+.shoe-miles-bar-wrap {
+  position: relative;
+  margin: 0.5rem -0.75rem -0.75rem;
+  height: 7px;
+  background: linear-gradient(to right, hsl(120,65%,38%), hsl(60,65%,40%), hsl(0,65%,38%));
+  border-top: 1px solid #ccc;
+}
+
+.shoe-miles-bar {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  background: #ddd;
+}
+
+/* inline edit inputs inside shoe cards */
+.shoe-card input {
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.4rem;
+}
+
+.shoe-card label {
+  margin-bottom: 0.3rem;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #ccc;
+  margin: 1rem 0;
+}
+
+/* --- Chart tooltip --- */
+
+#chart-tooltip {
+  display: none;
+  position: fixed;
+  background: #333;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.5rem;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* --- Weekly chart --- */
+
+#weekly-chart {
+  margin-bottom: 1.25rem;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  padding: 0.5rem 0.25rem 0;
+}
+
+/* --- Side panels --- */
+
+.side-panel {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5rem;
+  width: 110px;
+  max-height: 80vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.left-panel  { left: 10px; }
+.right-panel { right: 10px; }
+
+.side-panel img {
+  width: 100px;
+  height: auto;
+  opacity: 0.85;
+}
+
+@media (max-width: 1140px) {
+  .side-panel { display: none; }
+}
+
+@keyframes side-bounce {
+  0%   { transform: translateY(0); }
+  25%  { transform: translateY(-10px); }
+  60%  { transform: translateY(5px); }
+  80%  { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+
+.side-panel.bouncing img:nth-child(1) { animation: side-bounce 0.5s ease; }
+.side-panel.bouncing img:nth-child(2) { animation: side-bounce 0.5s ease 0.08s both; }
+.side-panel.bouncing img:nth-child(3) { animation: side-bounce 0.5s ease 0.16s both; }
